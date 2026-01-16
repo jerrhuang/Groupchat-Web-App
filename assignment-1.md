@@ -9,7 +9,7 @@ You are hired as a software engineer to develop a web application for students a
 
 For the first part of this project, you will **build the graphical user interface (GUI)** for the application. The GUI will not be functional, but it will give us an idea of how the application will look, and serve as a template when we start implementing features in the next part of the project. Below are examples of the 3 pages of the application that we will design.
 
-![screenshot.png](../assets/screenshot.png?raw=true "Example Pages")
+![screenshot.png](./assets/screenshot.png?raw=true "Example Pages")
 
 The above screenshot is just an example, and you are free to choose colours and fonts of your own choice (*unless specified otherwise in a task*).
 
@@ -72,7 +72,7 @@ When the web server is running, your client-side application will be available a
 
 1. [HTML] Create the base html layout that will be used for all 3 pages in the application. Refer to the screenshot above and the reference diagram below. When you are done with this task, you can copy and paste the HTML to each of the pages (`index.html`, `chat.html`, `profile.html`). The 3 pages differ only in their contents inside the `#page-view` element:
 
-![base-layout.png](../assets/base-layout.png?raw=true "Application Layout")
+![base-layout.png](./assets/base-layout.png?raw=true "Application Layout")
 
     * Main Container (`div id = app-view`)
         * Navigation (`ul id = app-menu`)
@@ -86,7 +86,7 @@ When the web server is running, your client-side application will be available a
 
 2. [HTML] `index.html` will be the main page of the application. In the `#page-view` div of the base layout, create a new `div` with the class name `content` that will hold all the contents of the page. Inside that `div`, create a list of chat rooms using an unordered list (i.e., `ul`). Inside each list item, there should be a link to the URL `/chat`. Refer to the reference diagram below.
 
-![lobby-layout.png](../assets/lobby-layout.png?raw=true "Lobby Page Layout")
+![lobby-layout.png](./assets/lobby-layout.png?raw=true "Lobby Page Layout")
 
     * Page Content Container (`div class = content`)
         * List of Rooms (`ul class = room-list`)
@@ -98,7 +98,7 @@ When the web server is running, your client-side application will be available a
 
 3. [HTML] `chat.html` page is where users will have conversations. Similar to Task 2, create a new `div` with the class name `content` for the page contents. Refer to the reference diagram below for the rest of the structure.
 
-![chat-layout.png](../assets/chat-layout.png?raw=true "Chat Page Layout")
+![chat-layout.png](./assets/chat-layout.png?raw=true "Chat Page Layout")
 
     * Page Content Container (`div class = content`)
         * Room Name Heading (`h4 class = room-name`)
@@ -115,7 +115,7 @@ When the web server is running, your client-side application will be available a
 
 4. [HTML] `profile.html` page is where the end-user can update their personal information. Create the page content `div` the same way as `index.html` and `chat.html`. Refer to the reference diagram below for the rest of the structure.
 
-![profile-layout.png](../assets/profile-layout.png?raw=true "Profile Page Layout")
+![profile-layout.png](./assets/profile-layout.png?raw=true "Profile Page Layout")
 
     * Page Content Container (`div class = content`)
         * Form (`div class = profile-form`)
@@ -134,11 +134,11 @@ When the web server is running, your client-side application will be available a
 6. [CSS] You need to add some basic interactivity to the website using pure css (no javascript is required for these tasks, so *please do not use JavaScript*)
     * A) When you hover over any of the items in the main navigation menu (`#app-menu li`), the **text and background color should be changed**. As soon as you move the mouse pointer away, the color should be restored back to the original color.
 
-    ![hover-a.png](../assets/hover-a.png?raw=true "Menu Item Hover")
+    ![hover-a.png](./assets/hover-a.png?raw=true "Menu Item Hover")
 
     * B) When you hover over any of the chat room menu item on `index.html` page (`.room-list li`), the **background color should change**. As soon as you take the mouse pointer away, the background should revert to its original color.
 
-    ![hover-b.png](../assets/hover-b.png?raw=true "Room Item Hover")
+    ![hover-b.png](./assets/hover-b.png?raw=true "Room Item Hover")
 
 
 
