@@ -5,12 +5,19 @@ body {
 
 #app-view {
     margin: 0 auto;
-    background-color: #556dcf;
+    width: 100%;
+    border: 1px solid #292929;
 }
 
 @media (min-width: 1024px) {
   #app-view {
     width: 80%;
+  }
+}
+
+@media (min-width: 768px) {
+  #app-view {
+    width: 90%;
   }
 }
 
@@ -32,7 +39,7 @@ li.menu-item a {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
 
     padding: 20px 0;
     text-decoration: none;
@@ -51,25 +58,90 @@ li.menu-item a:hover {
 }
 
 .menu-img {
-    width: 24px;
-    height: 24px;
+    width: 40px;
+    height: 40px;
     filter: invert(80%)
 }
 
 .menu-text {
     font-weight: 600;
+    font-size: 40px;
 }
 
 /* Content Settings */
 #page-view {
-    background-color: #0c0d11;
+    background-color: #474747;
+    flex: 1;
 }
 
-div > ul.room-list {
-    list-style: none;
-    display: block;
+.room-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid black;
 }
 
-ul.room-list > li {
-    font-size: large;
+.room-list li {
+  border-top: 1px solid black;
+}
+
+.room-list a {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+
+  padding: 12px 14px;
+  text-decoration: none;
+  color: #222;
+}
+
+.chat-img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.chat-name {
+  font-size: 30px;
+  color: white;
+}
+
+.room-list a:hover {
+  background: #6e6e6e;
+}
+
+.room-list a:hover .chat-name {
+  color: yellow;
+}
+
+.page-control {
+  margin-top: auto;
+  background: #2f43c6;
+  border-top: 1px solid #2336a8;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px;
+}
+
+.page-control input {
+  width: 220px;
+  height: 26px;
+  border: 1px solid #777;
+  padding: 0 8px;
+}
+
+.page-control button {
+  height: 28px;
+  border: 1px solid #777;
+  background: #fff;
+  cursor: pointer;
+}
+
+.page-control button:hover {
+  background: #f2f2f2;
 }
