@@ -115,6 +115,8 @@ li.menu-item a:hover {
   color: yellow;
 }
 
+/* Page Control */
+
 .page-control {
   margin-top: auto;
   background: #2f43c6;
@@ -125,23 +127,24 @@ li.menu-item a:hover {
   align-items: center;
   gap: 10px;
 
-  padding: 10px;
+  padding: 20px;
 }
 
 .page-control input {
   width: 220px;
-  height: 26px;
+  height: 50px;
   border: 1px solid #777;
   padding: 0 8px;
+  font-size: 20px
 }
 
 .page-control button {
-  height: 28px;
+  height: 50px;
   border: 1px solid #777;
   background: #fff;
   cursor: pointer;
 }
 
 .page-control button:hover {
-  background: #f2f2f2;
+  background: #dadada;
 }
