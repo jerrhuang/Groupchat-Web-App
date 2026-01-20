@@ -190,6 +190,44 @@ li.menu-item a:hover {
   color: yellow;
 }
 
+/* Profile Pageview */
+
+.profile-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.form-field {
+  padding: 12px 16px;
+  gap: 20px;
+
+  display: grid;
+  align-items: center;
+  grid-template-columns: 140px minmax(0, 1fr);
+
+  border-bottom: 1px solid #181818;
+}
+
+.form-field label {
+  color: white;
+  font-weight: 600;
+  font-size: 20px;
+  margin: 0;
+}
+
+.form-field input {
+  height: 40px;
+  padding: 20px;
+  
+  font-size: 16px;
+
+  min-width: 0;
+  width: 70%;
+  padding: 6px 8px;
+  box-sizing: border-box;
+}
+
 /* Page Control */
 
 .page-control {
@@ -212,15 +250,21 @@ li.menu-item a:hover {
   height: 50px;
   border: 1px solid #777;
   padding: 0 8px;
-  font-size: 20px
+  font-size: 20px;
+
+  flex: 1;
 }
 
 .page-control button {
   height: 50px;
+  padding: 0 10px;
+
   border: 1px solid #777;
   background: #fff;
   cursor: pointer;
-  font-size: 20px
+  font-size: 20px;
+
+  flex-shrink: 0;
 }
 
 .page-control button:hover {
