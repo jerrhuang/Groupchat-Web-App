@@ -1,6 +1,7 @@
 body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
 }
 
 #app-view {
@@ -9,6 +10,8 @@ body {
   border: 1px solid #666666;
   display: flex;
   flex-direction: column;
+
+  min-height: 100vh;
 }
 
 @media (min-width: 1024px) {
@@ -73,10 +76,15 @@ li.menu-item a:hover {
 /* General Pageview */
 #page-view {
   flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .content {
   background-color: #4e4e4e;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 /* Index Pageview */
@@ -85,11 +93,13 @@ li.menu-item a:hover {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid black;
+  border-top: 1px solid black;
+  overflow-y: auto;
+  flex: 1;
 }
 
 .room-list li {
-  border-top: 1px solid black;
+  border-bottom: 1px solid black;
 }
 
 .room-list a {
@@ -125,10 +135,20 @@ li.menu-item a:hover {
 /* Chat Pageview */
 
 .room-name {
+  padding: 10px 12px;
+  margin: 0;
+
+  background-color: gray;
   color: white;
+  border-bottom: 1px solid rgb(59, 59, 59);
+
   font-size: 25px;
   font-weight: 700;
-  padding: 10px 12px;
+}
+
+.message-list {
+  flex: 1;
+  overflow-y: auto;
 }
 
 .message {
@@ -141,26 +161,41 @@ li.menu-item a:hover {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  max-width: 80%;
 }
 
-.message-user,
-.message-text {
-  display: block;
-  max-width: 70%;
+.message:not(.my-message) {
+  margin-right: auto;
+  margin-left: 10px;
+  color: white;
 }
 
 .message-user {
   font-weight: 600;
-  font-size: 18px;
+  font-size: 22px;
   margin-bottom: 4px;
+  margin-top: 4px;
 }
 
 .message-text {
   padding: 10px 0;
+  font-size: 20px;
 }
+
+.my-message {
+  margin-left: auto;
+  margin-right: 10px;
+
+  background-color: rgb(31, 31, 31);
+  color: yellow;
+}
+
 /* Page Control */
 
 .page-control {
+  height: 80px;
+  flex-shrink: 0;
+
   background: #353535;
   border-top: 1px solid black;
 
@@ -169,7 +204,7 @@ li.menu-item a:hover {
   align-items: center;
   gap: 10px;
 
-  padding: 20px;
+  padding: 0 20px;
 }
 
 .page-control input {
