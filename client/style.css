@@ -1,7 +1,17 @@
+html {
+  padding: 0;
+  margin: 0;
+}
+
 body {
   margin: 0;
+  padding: 0;
   font-family: Arial, Helvetica, sans-serif;
   height: 100%;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 #app-view {
@@ -14,15 +24,15 @@ body {
   min-height: 100vh;
 }
 
-@media (min-width: 1024px) {
-  #app-view {
-    width: 80%;
-  }
-}
-
 @media (min-width: 768px) {
   #app-view {
     width: 90%;
+  }
+}
+
+@media (min-width: 1024px) {
+  #app-view {
+    width: 80%;
   }
 }
 
@@ -245,7 +255,7 @@ li.menu-item a:hover {
   padding: 0 20px;
 }
 
-.page-control input {
+.page-control textarea {
   width: 220px;
   height: 50px;
   border: 1px solid #777;
