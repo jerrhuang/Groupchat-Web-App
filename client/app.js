@@ -88,6 +88,21 @@ var profilePage = `<div class="content">
           </div>
         </div>`;
 
+
+class LobbyView {
+    constructor() {
+        var indexDOM = createDOM(indexPage);
+        Object.assign(elem, indexDOM);
+    }
+}
+
+class ChatView {
+    constructor() {
+        var chatDOM = createDOM(chatPage);
+        Object.assign(elem, chatDom);
+    }
+}
+
 // Handle window loading
 function main() {
     function renderRoute() {
