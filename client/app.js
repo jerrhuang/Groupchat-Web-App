@@ -43,7 +43,7 @@ var indexPage = `<div class="content">
             <input type="text" placeholder="Room Title">
             <button>Create Room</button>
           </div>
-        </div>`
+        </div>`;
 
 var chatPage = `<div class="content">
           <h4 class="room-name">ROOM 1234</h4>
@@ -61,7 +61,7 @@ var chatPage = `<div class="content">
             <textarea placeholder="Text here..."></textarea>
             <button>Send</button>
           </div>
-        </div>`
+        </div>`;
 
 var profilePage = `<div class="content">
           <div class="profile-form">
@@ -86,13 +86,13 @@ var profilePage = `<div class="content">
           <div class="page-control">
               <button>Save</button>
           </div>
-        </div>`
+        </div>`;
 
 // Handle window loading
 function main() {
     function renderRoute() {
-        var url = window.location.hash
-        console.log("Current page: " + url)
+        var url = window.location.hash;
+        console.log("Current page: " + url);
 
         var contentContainer = document.getElementById("page-view");
         emptyDOM(contentContainer);
@@ -105,7 +105,7 @@ function main() {
             contentContainer.appendChild(createDOM(chatPage));
         }
         else if (url == "#/profile") {
-            contentContainer.appendChild(createDOM(chatPage));
+            contentContainer.appendChild(createDOM(profilePage));
         }
         else {
             console.log("Invalid page.");
