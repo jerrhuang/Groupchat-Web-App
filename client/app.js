@@ -90,21 +90,128 @@ var profilePage = `<div class="content">
 
 
 class LobbyView {
-    constructor() {
+    constructor(lobby) {
+        this.lobby = lobby;
         var indexDOM = createDOM(indexPage);
-        Object.assign(elem, indexDOM);
+        this.elem = indexDOM;
+
+        this.listElem = this.elem.querySelector("ul.room-list");
+        this.inputElem = this.elem.querySelector("input");
+        this.buttonElem = this.elem.querySelector("button");
+    }
+
+    redrawList() {
+        emptyDOM(this.listElem);
+
+        // Populate room list dynamically
+        
     }
 }
 
 class ChatView {
     constructor() {
         var chatDOM = createDOM(chatPage);
-        Object.assign(elem, chatDom);
+        this.elem = chatDOM;
+
+        this.titleElem = this.elem.querySelector("h4");
+        this.chatElem = this.elem.querySelector(".message-list");
+        this.inputElem = this.elem.querySelector("textarea");
+        this.buttonElem = this.elem.querySelector("button");
+    }
+}
+
+class ProfileView {
+    constructor() {
+        var profileDOM = createDOM(profilePage);
+        this.elem = profileDOM;
+    }
+}
+
+class Message {
+    constructor(username, text) {
+        // Assumes username and text are valid
+        this.username = username;
+        this.text = text;
+    }
+}
+
+class Room {
+    constructor(id, name, image, messages) {
+        this.id = id;
+        this.name = name;
+
+        if (image === undefined) {
+            this.image = "assets/everyone-icon.png";
+        }
+        else {
+            this.image = image;
+        }
+
+        if (messages === undefined) {
+            this.messages = [];
+        }
+        else {
+            this.messages = messages;
+        }
+    }
+
+    addMessage(username, text) {
+        if (text.length == 0) {
+            return;
+        }
+
+        var allWhitespaces = true;
+        for (let i = 0; i < text.length; i++) {
+            if (text[i] != " ") {
+                allWhitespaces = false;
+                break;
+            }
+        }
+
+        if (allWhitespaces) return;
+        else {
+            // Valid text message
+            var message = new Message(username, text);
+            this.messages.push(message);
+        }
+    }
+}
+
+class Lobby {
+    constructor() {
+        var numRooms = 4;
+        this.rooms = {}
+
+        for (let id = 0; id < numRooms; id++) {
+            // Default the image and messages fields
+            this.rooms.id = new Room(id, "Room " + id.toString());
+        }
+    }
+
+    getRoom(roomId) {
+        for (const [id, room] of Object.entries(this.rooms)) {
+            if (id == roomId) {
+                return room;
+            }
+        }
+    }
+
+    addRoom(id, name, image, messages) {
+        var room = new Room(id, name, image, messages);
+        this.rooms.id = room;
     }
 }
 
 // Handle window loading
 function main() {
+    var lobby = new Lobby();
+
+    var lobbyView = new LobbyView(lobby);
+    var chatView = new ChatView();
+    var profileView = new ProfileView();
+
+    lobbyView.redrawList();
+
     function renderRoute() {
         var url = window.location.hash;
         console.log("Current page: " + url);
@@ -114,13 +221,13 @@ function main() {
 
         // Fill in the DOM depending on the page
         if (url == "") {
-            contentContainer.appendChild(createDOM(indexPage));
+            contentContainer.appendChild(lobbyView.elem);
         }
         else if (url == "#/chat") {
-            contentContainer.appendChild(createDOM(chatPage));
+            contentContainer.appendChild(chatView.elem);
         }
         else if (url == "#/profile") {
-            contentContainer.appendChild(createDOM(profilePage));
+            contentContainer.appendChild(profileView.elem);
         }
         else {
             console.log("Invalid page.");
@@ -128,7 +235,6 @@ function main() {
     }
 
     renderRoute();
-
     window.addEventListener("popstate", renderRoute);
 }
 
