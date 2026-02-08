@@ -98,13 +98,45 @@ class LobbyView {
         this.listElem = this.elem.querySelector("ul.room-list");
         this.inputElem = this.elem.querySelector("input");
         this.buttonElem = this.elem.querySelector("button");
+
+        this.buttonElem.addEventListener("click", () => {
+            const name = this.inputElem.value;
+            if (!name) return;
+
+            const id = "room-" + Date.now();
+            this.lobby.addRoom(id, name);
+            this.inputElem.value = "";
+        });
+
+        this.lobby.onNewRoom = (room) => {
+            // Basically the same as redrawList, but we don't draweverything
+            const rootItem = createDOM(`
+                <li>
+                    <a href="#/chat/${room.id}">
+                        <img class="chat-img" src="${room.image}">
+                        <span class="chat-name">${room.name}</span>
+                    </a>
+                </li>
+            `)
+
+            this.listElem.appendChild(rootItem);
+        }
     }
 
     redrawList() {
         emptyDOM(this.listElem);
+        for(const room of Object.values(this.lobby.rooms)) {
+            const rootItem = createDOM(`
+                <li>
+                    <a href="#/chat/${room.id}">
+                        <img class="chat-img" src="${room.image}">
+                        <span class="chat-name">${room.name}</span>
+                    </a>
+                </li>
+            `);
 
-        // Populate room list dynamically
-        
+            this.listElem.appendChild(rootItem);
+        }
     }
 }
 
@@ -184,21 +216,22 @@ class Lobby {
 
         for (let id = 0; id < numRooms; id++) {
             // Default the image and messages fields
-            this.rooms.id = new Room(id, "Room " + id.toString());
+            const roomId = "room-" + id;
+            this.rooms[roomId] = new Room(roomId, "Room " + id);
         }
     }
 
     getRoom(roomId) {
-        for (const [id, room] of Object.entries(this.rooms)) {
-            if (id == roomId) {
-                return room;
-            }
-        }
+        return this.rooms[roomId]
     }
 
     addRoom(id, name, image, messages) {
         var room = new Room(id, name, image, messages);
-        this.rooms.id = room;
+        this.rooms[room.id] = room;
+
+        if (typeof this.onNewRoom === "function"){
+            this.onNewRoom(room);
+        }
     }
 }
 
@@ -213,25 +246,17 @@ function main() {
     lobbyView.redrawList();
 
     function renderRoute() {
-        var url = window.location.hash;
-        console.log("Current page: " + url);
+        const hash = window.location.hash;
+        const parts = hash.replace(/^#\//, "").split("/"); // removes the #/ at the beginning of URL
+        const page = parts[0];
 
-        var contentContainer = document.getElementById("page-view");
+        const contentContainer = document.getElementById("page-view");
         emptyDOM(contentContainer);
 
-        // Fill in the DOM depending on the page
-        if (url == "") {
-            contentContainer.appendChild(lobbyView.elem);
-        }
-        else if (url == "#/chat") {
-            contentContainer.appendChild(chatView.elem);
-        }
-        else if (url == "#/profile") {
-            contentContainer.appendChild(profileView.elem);
-        }
-        else {
-            console.log("Invalid page.");
-        }
+        if (page === "") contentContainer.appendChild(lobbyView.elem);
+        else if (page === "chat") contentContainer.appendChild(chatView.elem);
+        else if (page === "profile") contentContainer.appendChild(profileView.elem);
+        else console.log("Invalid page.");
     }
 
     renderRoute();
