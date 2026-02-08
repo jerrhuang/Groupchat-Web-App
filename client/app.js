@@ -99,6 +99,8 @@ class LobbyView {
         this.inputElem = this.elem.querySelector("input");
         this.buttonElem = this.elem.querySelector("button");
 
+        this.redrawList();
+
         this.buttonElem.addEventListener("click", () => {
             const name = this.inputElem.value;
             if (!name) return;
@@ -109,7 +111,7 @@ class LobbyView {
         });
 
         this.lobby.onNewRoom = (room) => {
-            // Basically the same as redrawList, but we don't draweverything
+            // Basically the same as redrawList, but we don't draw everything
             const rootItem = createDOM(`
                 <li>
                     <a href="#/chat/${room.id}">
@@ -117,7 +119,7 @@ class LobbyView {
                         <span class="chat-name">${room.name}</span>
                     </a>
                 </li>
-            `)
+            `);
 
             this.listElem.appendChild(rootItem);
         }
@@ -188,24 +190,12 @@ class Room {
     }
 
     addMessage(username, text) {
-        if (text.length == 0) {
-            return;
-        }
+        if (text.length == 0 || text.trim() === "") return;
+        
+        // Valid text message
+        var message = new Message(username, text);
+        this.messages.push(message);
 
-        var allWhitespaces = true;
-        for (let i = 0; i < text.length; i++) {
-            if (text[i] != " ") {
-                allWhitespaces = false;
-                break;
-            }
-        }
-
-        if (allWhitespaces) return;
-        else {
-            // Valid text message
-            var message = new Message(username, text);
-            this.messages.push(message);
-        }
     }
 }
 
@@ -261,6 +251,10 @@ function main() {
 
     renderRoute();
     window.addEventListener("popstate", renderRoute);
+    cpen322.export(arguments.callee, { 
+        renderRoute, 
+        lobby, lobbyView, chatView, profileView
+    });
 }
 
 window.addEventListener("load", main);
