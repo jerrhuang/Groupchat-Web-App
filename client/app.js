@@ -88,6 +88,7 @@ var profilePage = `<div class="content">
           </div>
         </div>`;
 
+var profile = {username: "Alice"};
 
 class LobbyView {
     constructor(lobby) {
@@ -151,6 +152,45 @@ class ChatView {
         this.chatElem = this.elem.querySelector(".message-list");
         this.inputElem = this.elem.querySelector("textarea");
         this.buttonElem = this.elem.querySelector("button");
+
+        this.room = null;
+        this.buttonElem.addEventListener("click", () => {
+            this.sendMessage();
+        })
+        this.inputElem.addEventListener("keyup", (event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();     // prevent creation of new line
+                this.sendMessage();
+            }
+        })
+    }
+
+    sendMessage() {
+        if (!this.room) return;
+
+        const text = this.inputElem.value;
+        this.room.addMessage(profile.username, text);
+        this.inputElem.value = "";
+    }
+
+    setRoom(room) {
+        this.room = room;
+        this.titleElem.textContent = room.name;
+        emptyDOM(this.chatElem);
+
+        for (const message of room.messages) {
+            this.chatElem.appendChild(this.createMessageBox(message));
+        }
+    }
+
+    createMessageBox(message) {
+        const mine = (message.username === profile.username);
+        return createDOM(`
+            <div class="message ${mine ? "my-message" : ""}">
+                <span class="message-user">${message.username}</span>
+                <span class="message-text">${message.text}</span>
+            </div>
+        `);
     }
 }
 
@@ -196,6 +236,9 @@ class Room {
         var message = new Message(username, text);
         this.messages.push(message);
 
+        if (typeof this.onNewMessage === "function") {
+            this.onNewMessage(message);
+        }
     }
 }
 
@@ -243,10 +286,27 @@ function main() {
         const contentContainer = document.getElementById("page-view");
         emptyDOM(contentContainer);
 
-        if (page === "") contentContainer.appendChild(lobbyView.elem);
-        else if (page === "chat") contentContainer.appendChild(chatView.elem);
-        else if (page === "profile") contentContainer.appendChild(profileView.elem);
-        else console.log("Invalid page.");
+        if (page === "") {
+            contentContainer.appendChild(lobbyView.elem);
+
+        } else if (page === "chat") {
+            const roomId = parts[1];
+            const room = lobby.getRoom(roomId);
+
+            if (!room) {
+                console.log("Invalid room:", roomId);
+                return;
+            }
+
+            chatView.setRoom(room);
+            contentContainer.appendChild(chatView.elem);
+
+        } else if (page === "profile") {
+            contentContainer.appendChild(profileView.elem);
+
+        } else {
+            console.log("Invalid page.");
+        }
     }
 
     renderRoute();
