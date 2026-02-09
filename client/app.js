@@ -181,6 +181,10 @@ class ChatView {
         for (const message of room.messages) {
             this.chatElem.appendChild(this.createMessageBox(message));
         }
+
+        room.onNewMessage = (message) => {
+            this.chatElem.appendChild(this.createMessageBox(message));
+        }
     }
 
     createMessageBox(message) {
