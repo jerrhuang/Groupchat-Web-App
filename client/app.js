@@ -88,7 +88,13 @@ var profilePage = `<div class="content">
           </div>
         </div>`;
 
-var profile = {username: "Alice"};
+const profile = {username: "Alice"};
+
+const Service = {};
+Service.origin = window.location.origin;
+Service.getAllRooms = function() {
+    
+}
 
 class LobbyView {
     constructor(lobby) {
