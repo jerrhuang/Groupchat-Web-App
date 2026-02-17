@@ -342,7 +342,7 @@ function main() {
     }
 
     function refreshLobby() {
-        getAllRooms().then((roomsList) => {
+        Service.getAllRooms().then((roomsList) => {
             for (let room of roomsList) {
                 if (room.id in lobby.rooms) {
                     lobby.rooms[id] = room;
@@ -357,7 +357,7 @@ function main() {
     setInterval(refreshLobby, 5000);
     window.addEventListener("popstate", renderRoute);
     cpen322.export(arguments.callee, { 
-        renderRoute, 
+        refreshLobby, 
         lobby, lobbyView, chatView, profileView
     });
 }

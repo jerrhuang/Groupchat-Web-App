@@ -1,3 +1,5 @@
+const cpen322 = require('./cpen322-tester.js');
+
 const path = require('path');
 const fs = require('fs');
 const express = require('express');
@@ -23,3 +25,27 @@ app.use('/', express.static(clientApp, { extensions: ['html'] }));
 app.listen(port, () => {
 	console.log(`${new Date()}  App Started. Listening on ${host}:${port}, serving ${clientApp}`);
 });
+
+const chatrooms = [
+	{id: "room-0", name:"Room 0", image: "/assets/everyone-icon.png"}
+];
+
+const messages = {
+	"room-0": []
+};
+
+app.route('/chat')
+	.get(() => {
+		const all_rooms = [];
+		for (var room of chatrooms) {
+			let result = {};
+			result.id = room.id;
+			result.name = room.name;
+			result.image = room.image;
+			result.messages = messages[room.id];
+			all_rooms.push(result);
+		}
+		
+		return all_rooms;
+	});
+
