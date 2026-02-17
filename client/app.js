@@ -93,7 +93,29 @@ const profile = {username: "Alice"};
 const Service = {};
 Service.origin = window.location.origin;
 Service.getAllRooms = function() {
-    
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const url = Service.origin + "/chat";
+        xhr.open("GET", url);
+
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {    // Success
+                const msg = JSON.parse(xhr.responseText);   
+                resolve(msg);
+            } else {                                        // Server side err
+                const msg = JSON.parse(xhr.responseText);
+                const e_msg = new Error(msg.error);               
+                reject(e_msg);
+            }
+        }
+
+        xhr.onerr = function() {                            // Client side err
+            const e_msg = new Error("Client side error.");
+            reject(e_msg);
+        }
+        
+        xhr.send();
+    });
 }
 
 class LobbyView {
@@ -255,7 +277,7 @@ class Room {
 class Lobby {
     constructor() {
         var numRooms = 4;
-        this.rooms = {}
+        this.rooms = {};
 
         for (let id = 0; id < numRooms; id++) {
             // Default the image and messages fields
@@ -319,7 +341,20 @@ function main() {
         }
     }
 
+    function refreshLobby() {
+        getAllRooms().then((roomsList) => {
+            for (let room of roomsList) {
+                if (room.id in lobby.rooms) {
+                    lobby.rooms[id] = room;
+                } else {
+                    lobby.addRoom(room);
+                }
+            }
+        });
+    }
+
     renderRoute();
+    setInterval(refreshLobby, 5000);
     window.addEventListener("popstate", renderRoute);
     cpen322.export(arguments.callee, { 
         renderRoute, 
