@@ -11,12 +11,12 @@ function createDOM (htmlString){
 }
 
 // example usage
-var messageBox = createDOM(
-    `<div>
-        <span>Alice</span>
-        <span>Hello World</span>
-    </div>`
-    );
+// var messageBox = createDOM(
+//     `<div>
+//         <span>Alice</span>
+//         <span>Hello World</span>
+//     </div>`
+//     );
 
 var indexPage = `<div class="content">
           <ul class="room-list">
@@ -89,14 +89,47 @@ Service.getAllRooms = function() {
                 const e_msg = new Error(msg.error);               
                 reject(e_msg);
             }
-        }
+        };
 
         xhr.onerr = function() {                            // Client side err
             const e_msg = new Error("Client side error.");
             reject(e_msg);
-        }
+        };
         
         xhr.send();
+    });
+}
+
+Service.addRoom = function(data) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const url = Service.origin + "/chat";
+
+        // Async POST request
+        xhr.open("POST", url, true);
+        xhr.setRequestHeader("Content-Type", "application/json");
+
+        xhr.onload = () => {
+            if (xhr.status == 200) {
+                // Success
+                const response_msg = JSON.parse(xhr.responseText);
+                resolve(response_msg);
+            }
+            else {
+                // Error
+                const response_msg = JSON.parse(xhr.responseText);
+                const e_msg = new Error(response_msg.error);
+                reject(e_msg);
+            }
+        };
+
+        // Client side error
+        xhr.onerr = function() {                         
+            const e_msg = new Error("Client side error.");
+            reject(e_msg);
+        };
+
+        xhr.send(JSON.stringify(data));
     });
 }
 
@@ -116,8 +149,11 @@ class LobbyView {
             const name = this.inputElem.value;
             if (!name) return;
 
-            const id = "room-" + Date.now();
-            this.lobby.addRoom(id, name);
+            var data = {name: name, image: "assets/minecraft.jpg"};
+            Service.addRoom(data).then((room) => {
+                this.lobby.addRoom(room.id, room.name, room.image);
+            });
+
             this.inputElem.value = "";
         });
 

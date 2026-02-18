@@ -47,5 +47,22 @@ app.route('/chat')
 		}
 		
 		return all_rooms;
-	});
+	})
+	.post(function(request, response) {
+		const data = request.body;
 
+		if (!data.hasOwnProperty('name')) {
+			response.status(400).send("ERROR: Data does not have a name field.");
+		}
+		else {
+			var room_id = "room-" + Date.now();
+			var newroom = {id: room_id, name: data.name, image: data.image};
+			chatrooms.push(newroom);
+			messages[room_id.toString()] = [];
+
+			response.status(200).send(JSON.stringify(newroom));
+			console.log(JSON.stringify(newroom));
+
+			return newroom;
+		}
+	})
