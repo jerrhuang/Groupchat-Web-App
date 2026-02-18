@@ -10,14 +10,6 @@ function createDOM (htmlString){
     return template.content.firstChild;
 }
 
-// example usage
-// var messageBox = createDOM(
-//     `<div>
-//         <span>Alice</span>
-//         <span>Hello World</span>
-//     </div>`
-//     );
-
 var indexPage = `<div class="content">
           <ul class="room-list">
           </ul>
@@ -74,6 +66,8 @@ const profile = {username: "Alice"};
 
 const Service = {};
 Service.origin = window.location.origin;
+console.log(Service.origin);
+
 Service.getAllRooms = function() {
     return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
@@ -81,19 +75,22 @@ Service.getAllRooms = function() {
         xhr.open("GET", url);
 
         xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {    // Success
+            if (xhr.status == 200) {    // Success
                 const msg = JSON.parse(xhr.responseText);   
                 resolve(msg);
+                console.log("getAllRooms succeeded");
             } else {                                        // Server side err
                 const msg = JSON.parse(xhr.responseText);
                 const e_msg = new Error(msg.error);               
                 reject(e_msg);
+                console.log("getAllRooms failed");
             }
         };
 
-        xhr.onerr = function() {                            // Client side err
+        xhr.onerror = function() {                            // Client side err
             const e_msg = new Error("Client side error.");
             reject(e_msg);
+            console.log("getAllRooms failed");
         };
         
         xhr.send();
@@ -114,19 +111,22 @@ Service.addRoom = function(data) {
                 // Success
                 const response_msg = JSON.parse(xhr.responseText);
                 resolve(response_msg);
+                console.log("addRoom succeeded");
             }
             else {
                 // Error
                 const response_msg = JSON.parse(xhr.responseText);
                 const e_msg = new Error(response_msg.error);
                 reject(e_msg);
+                console.log("addRoom failed");
             }
         };
 
         // Client side error
-        xhr.onerr = function() {                         
+        xhr.onerror = function() {                         
             const e_msg = new Error("Client side error.");
             reject(e_msg);
+            console.log("addRoom failed");
         };
 
         xhr.send(JSON.stringify(data));
@@ -374,8 +374,10 @@ function main() {
     renderRoute();
     setInterval(refreshLobby, 5000);
     window.addEventListener("popstate", renderRoute);
+
+    // Expose code for testing
     cpen322.export(arguments.callee, { 
-        refreshLobby, 
+        refreshLobby,
         lobby, lobbyView, chatView, profileView
     });
 }

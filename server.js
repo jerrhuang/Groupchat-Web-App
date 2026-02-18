@@ -26,16 +26,18 @@ app.listen(port, () => {
 	console.log(`${new Date()}  App Started. Listening on ${host}:${port}, serving ${clientApp}`);
 });
 
-const chatrooms = [
-	{id: "room-0", name:"Room 0", image: "/assets/everyone-icon.png"}
+var chatrooms = [
+	{id: "room-0", name:"Room 0", image: "/assets/everyone-icon.png"}, 
+	{id: "room-1", name:"Room 1", image: "/assets/everyone-icon.png"}
 ];
 
-const messages = {
-	"room-0": []
+var messages = {
+	"room-0": [],
+	"room-1": []
 };
 
 app.route('/chat')
-	.get(() => {
+	.get(function(request, response) {
 		const all_rooms = [];
 		for (var room of chatrooms) {
 			let result = {};
@@ -45,7 +47,8 @@ app.route('/chat')
 			result.messages = messages[room.id];
 			all_rooms.push(result);
 		}
-		
+
+		response.status(200).json(all_rooms);
 		return all_rooms;
 	})
 	.post(function(request, response) {
@@ -66,3 +69,6 @@ app.route('/chat')
 			return newroom;
 		}
 	})
+
+cpen322.connect('https://ubc-cpen-322.github.io/obfuscated/test-a3-server.js');
+cpen322.export(__filename, { app, chatrooms, messages });
