@@ -20,24 +20,6 @@ var messageBox = createDOM(
 
 var indexPage = `<div class="content">
           <ul class="room-list">
-            <li>
-              <a href="#/chat">
-                <img class="chat-img" src="assets/everyone-icon.png" alt="Image of Everyone in CPEN 320 chat">
-                <span class="chat-name">Everyone in CPEN 320</span>
-              </a>
-            </li>
-            <li>
-              <a href="#/chat">
-                <img class="chat-img" src="assets/bibimbap.jpg" alt="Image of Foodies Only chat">
-                <span class="chat-name">Foodies Only</span>
-              </a>
-            </li>
-            <li>
-              <a href="#/chat">
-                <img class="chat-img" src="assets/minecraft.jpg" alt="Image of Gamers Unite chat">
-                <span class="chat-name">Gamers Unite</span>
-              </a>
-            </li>
           </ul>
           <div class="page-control">
             <input type="text" placeholder="Room Title">
