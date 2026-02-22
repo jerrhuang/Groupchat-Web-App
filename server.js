@@ -28,12 +28,16 @@ app.listen(port, () => {
 
 var chatrooms = [
 	{id: "room-0", name:"Room 0", image: "/assets/everyone-icon.png"}, 
-	{id: "room-1", name:"Room 1", image: "/assets/everyone-icon.png"}
+	{id: "room-1", name:"Room 1", image: "/assets/everyone-icon.png"},
+	{id: "room-2", name:"Room 2", image: "/assets/everyone-icon.png"},
+	{id: "room-3", name:"Room 3", image: "/assets/everyone-icon.png"}
 ];
 
 var messages = {
 	"room-0": [],
-	"room-1": []
+	"room-1": [],
+	"room-2": [],
+	"room-3": []
 };
 
 app.route('/chat')
@@ -54,8 +58,8 @@ app.route('/chat')
 	.post(function(request, response) {
 		const data = request.body;
 
-		if (!data.hasOwnProperty('name')) {
-			response.status(400).send("ERROR: Data does not have a name field.");
+		if (!data.hasOwnProperty('name') || data.name === "") {
+			response.status(400).send({ error: "Data does not have a name field" });
 		}
 		else {
 			var room_id = "room-" + Date.now();
@@ -63,9 +67,7 @@ app.route('/chat')
 			chatrooms.push(newroom);
 			messages[room_id.toString()] = [];
 
-			response.status(200).send(JSON.stringify(newroom));
-			console.log(JSON.stringify(newroom));
-
+			response.status(200).json(newroom);
 			return newroom;
 		}
 	})

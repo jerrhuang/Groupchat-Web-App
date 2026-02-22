@@ -64,9 +64,9 @@ var profilePage = `<div class="content">
 
 const profile = {username: "Alice"};
 
+// Object for client-server interaction
 const Service = {};
 Service.origin = window.location.origin;
-console.log(Service.origin);
 
 Service.getAllRooms = function() {
     return new Promise((resolve, reject) => {
@@ -75,11 +75,13 @@ Service.getAllRooms = function() {
         xhr.open("GET", url);
 
         xhr.onload = () => {
-            if (xhr.status == 200) {    // Success
+            if (xhr.status == 200) {    
+                // Success
                 const msg = JSON.parse(xhr.responseText);   
                 resolve(msg);
                 console.log("getAllRooms succeeded");
-            } else {                                        // Server side err
+            } else {                                        
+                // Server side err
                 const msg = JSON.parse(xhr.responseText);
                 const e_msg = new Error(msg.error);               
                 reject(e_msg);
@@ -87,7 +89,8 @@ Service.getAllRooms = function() {
             }
         };
 
-        xhr.onerror = function() {                            // Client side err
+        xhr.onerror = function() {                            
+            // Client side err
             const e_msg = new Error("Client side error.");
             reject(e_msg);
             console.log("getAllRooms failed");
@@ -103,7 +106,15 @@ Service.addRoom = function(data) {
         const url = Service.origin + "/chat";
 
         // Async POST request
-        xhr.open("POST", url, true);
+        try {
+            xhr.open("POST", url, true);
+        }
+        catch (err) {
+            // Handle invalid url
+            reject(new Error(err));
+            return;
+        }
+
         xhr.setRequestHeader("Content-Type", "application/json");
 
         xhr.onload = () => {
@@ -111,25 +122,27 @@ Service.addRoom = function(data) {
                 // Success
                 const response_msg = JSON.parse(xhr.responseText);
                 resolve(response_msg);
-                console.log("addRoom succeeded");
             }
             else {
-                // Error
-                const response_msg = JSON.parse(xhr.responseText);
-                const e_msg = new Error(response_msg.error);
-                reject(e_msg);
-                console.log("addRoom failed");
+                // Server side error
+                const err_msg = JSON.parse(xhr.responseText).error;
+                reject(new Error(err_msg));
+                console.log("ERROR - Server-side: addRoom failed");
             }
         };
 
         // Client side error
-        xhr.onerror = function() {                         
-            const e_msg = new Error("Client side error.");
-            reject(e_msg);
-            console.log("addRoom failed");
+        xhr.onerror = function(err) {                         
+            reject(new Error(err));
+            return;
         };
 
-        xhr.send(JSON.stringify(data));
+        try {
+            xhr.send(JSON.stringify(data));
+        }
+        catch (err) {
+            reject(new Error(err));
+        }
     });
 }
 
@@ -150,9 +163,9 @@ class LobbyView {
             if (!name) return;
 
             var data = {name: name, image: "assets/minecraft.jpg"};
-            Service.addRoom(data).then((room) => {
-                this.lobby.addRoom(room.id, room.name, room.image);
-            });
+            Service.addRoom(data)
+                .then((room) => { this.lobby.addRoom(room.id, room.name, room.image); })
+                .catch((err) => { return err; });
 
             this.inputElem.value = "";
         });
@@ -363,9 +376,13 @@ function main() {
         Service.getAllRooms().then((roomsList) => {
             for (let room of roomsList) {
                 if (room.id in lobby.rooms) {
-                    lobby.rooms[id] = room;
+                    var cur_room = lobby.rooms[room.id];
+                    
+                    cur_room.name = room.name;
+                    cur_room.image = room.image;
+                    cur_room.messages = room.messages;
                 } else {
-                    lobby.addRoom(room);
+                    lobby.addRoom(room.id, room.name, room.image, room.messages);
                 }
             }
         });
