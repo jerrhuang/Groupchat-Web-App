@@ -203,9 +203,10 @@ class LobbyView {
 }
 
 class ChatView {
-    constructor() {
+    constructor(socket) {
         var chatDOM = createDOM(chatPage);
         this.elem = chatDOM;
+        this.socket = socket;
 
         this.titleElem = this.elem.querySelector("h4");
         this.chatElem = this.elem.querySelector(".message-list");
@@ -230,6 +231,14 @@ class ChatView {
         const text = this.inputElem.value;
         this.room.addMessage(profile.username, text);
         this.inputElem.value = "";
+
+        const socketMsg = {
+            roomId: this.room.id,
+            username: profile.username,
+            text: text
+        };
+
+        this.socket.send(JSON.stringify(socketMsg));
     }
 
     setRoom(room) {
@@ -333,10 +342,24 @@ class Lobby {
 
 // Handle window loading
 function main() {
+    // Websocket
+    var socketURL = "ws://localhost:3000";
+    var socket = new WebSocket(socketURL);
+
+    socket.addEventListener("message", (event) => {
+        let msg = JSON.parse(event.data);
+        let roomId = msg.roomId;
+        let username = msg.username;
+        let text = msg.text;
+
+        let room = lobby.getRoom(roomId);
+        room.addMessage(username, text);
+    });
+
     var lobby = new Lobby();
 
     var lobbyView = new LobbyView(lobby);
-    var chatView = new ChatView();
+    var chatView = new ChatView(socket);
     var profileView = new ProfileView();
 
     lobbyView.redrawList();
@@ -395,6 +418,7 @@ function main() {
     // Expose code for testing
     cpen322.export(arguments.callee, { 
         refreshLobby,
+        socket,
         lobby, lobbyView, chatView, profileView
     });
 }
