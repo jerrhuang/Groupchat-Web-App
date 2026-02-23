@@ -1,3 +1,4 @@
+
 // Removes the contents of the given DOM element (equivalent to elem.innerHTML = '' but faster)
 function emptyDOM (elem){
     while (elem.firstChild) elem.removeChild(elem.firstChild);
@@ -79,21 +80,19 @@ Service.getAllRooms = function() {
                 // Success
                 const msg = JSON.parse(xhr.responseText);   
                 resolve(msg);
-                console.log("getAllRooms succeeded");
             } else {                                        
                 // Server side err
                 const msg = JSON.parse(xhr.responseText);
-                const e_msg = new Error(msg.error);               
+                const e_msg = new Error(msg);               
                 reject(e_msg);
-                console.log("getAllRooms failed");
+                console.log("ERROR - Server-side: getAllRooms failed");
             }
         };
 
         xhr.onerror = function() {                            
             // Client side err
-            const e_msg = new Error("Client side error.");
+            const e_msg = new Error("ERROR: CLient-side: getAllRooms failed");
             reject(e_msg);
-            console.log("getAllRooms failed");
         };
         
         xhr.send();
@@ -106,15 +105,7 @@ Service.addRoom = function(data) {
         const url = Service.origin + "/chat";
 
         // Async POST request
-        try {
-            xhr.open("POST", url, true);
-        }
-        catch (err) {
-            // Handle invalid url
-            reject(new Error(err));
-            return;
-        }
-
+        xhr.open("POST", url, true);
         xhr.setRequestHeader("Content-Type", "application/json");
 
         xhr.onload = () => {
@@ -125,24 +116,18 @@ Service.addRoom = function(data) {
             }
             else {
                 // Server side error
-                const err_msg = JSON.parse(xhr.responseText).error;
+                const err_msg = JSON.parse(xhr.responseText);
                 reject(new Error(err_msg));
                 console.log("ERROR - Server-side: addRoom failed");
             }
         };
 
         // Client side error
-        xhr.onerror = function(err) {                         
-            reject(new Error(err));
-            return;
+        xhr.onerror = function() {                         
+            reject(new Error("ERROR - Client-side: addRoom failed"));
         };
 
-        try {
-            xhr.send(JSON.stringify(data));
-        }
-        catch (err) {
-            reject(new Error(err));
-        }
+        xhr.send(JSON.stringify(data));
     });
 }
 
@@ -158,6 +143,7 @@ class LobbyView {
 
         this.redrawList();
 
+        // Create new room button
         this.buttonElem.addEventListener("click", () => {
             const name = this.inputElem.value;
             if (!name) return;
@@ -343,7 +329,7 @@ class Lobby {
 // Handle window loading
 function main() {
     // Websocket
-    var socketURL = "ws://localhost:3000";
+    var socketURL = "ws://localhost:8000";
     var socket = new WebSocket(socketURL);
 
     socket.addEventListener("message", (event) => {

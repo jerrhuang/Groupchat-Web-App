@@ -3,6 +3,7 @@ const cpen322 = require('./cpen322-tester.js');
 const path = require('path');
 const fs = require('fs');
 const express = require('express');
+const ws = require('ws');
 
 function logRequest(req, res, next){
 	console.log(`${new Date()}  ${req.ip} : ${req.method} ${req.path}`);
@@ -12,6 +13,9 @@ function logRequest(req, res, next){
 const host = 'localhost';
 const port = 3000;
 const clientApp = path.join(__dirname, 'client');
+
+// WebSocket server
+var broker = new ws.Server({port: 8000});
 
 // express app
 let app = express();
@@ -42,24 +46,29 @@ var messages = {
 
 app.route('/chat')
 	.get(function(request, response) {
-		const all_rooms = [];
-		for (var room of chatrooms) {
-			let result = {};
-			result.id = room.id;
-			result.name = room.name;
-			result.image = room.image;
-			result.messages = messages[room.id];
-			all_rooms.push(result);
-		}
+		try {
+			const all_rooms = [];
+			for (var room of chatrooms) {
+				let result = {};
+				result.id = room.id;
+				result.name = room.name;
+				result.image = room.image;
+				result.messages = messages[room.id];
+				all_rooms.push(result);
+			}
 
-		response.status(200).json(all_rooms);
-		return all_rooms;
+			response.status(200).json(all_rooms);
+			return all_rooms;
+		}
+		catch (err) {
+			response.status(400).json("Server failed to get all rooms");
+		}
 	})
 	.post(function(request, response) {
 		const data = request.body;
 
 		if (!data.hasOwnProperty('name') || data.name === "") {
-			response.status(400).send({ error: "Data does not have a name field" });
+			response.status(400).json("Data does not have a name field");
 		}
 		else {
 			var room_id = "room-" + Date.now();
@@ -72,5 +81,23 @@ app.route('/chat')
 		}
 	})
 
+broker.on('connection', (conn) => {
+	console.log("New client connected");
+
+	conn.on('message', (msg) => {
+		// Broadcast message to all clients except sender client
+		for (var client of broker.clients) {
+			if (client != conn && client.readyState === ws.OPEN) {
+				client.send(msg.toString());
+			}
+		}
+
+		// Push message into corresponding slot in messages array
+		const msg_obj = JSON.parse(msg);
+		const slot = messages[msg_obj.roomId.toString()];
+		slot.push({username: msg_obj.username, text: msg_obj.text});
+	});
+});
+
 cpen322.connect('https://ubc-cpen-322.github.io/obfuscated/test-a3-server.js');
-cpen322.export(__filename, { app, chatrooms, messages });
+cpen322.export(__filename, { app, chatrooms, messages, broker });
