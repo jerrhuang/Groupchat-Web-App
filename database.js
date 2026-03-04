@@ -7,8 +7,14 @@ const { MongoClient, ObjectId } = require('mongodb');	// require the mongodb dri
 function Database(mongoUrl, dbName){
 	if (!(this instanceof Database)) return new Database(mongoUrl, dbName);
 	this.connected = new Promise((resolve, reject) => {
-		// TODO: implement this function
+		MongoClient.connect(mongoUrl)
+		.then(client => {
+			console.log(`[MongoClient] Connected to ${mongoUrl}/${dbName}`);
+			resolve(client.db(dbName));
+		})
+		.catch(err => reject(err));
 	});
+
 	this.status = () => this.connected.then(
 		db => ({ error: null, url: mongoUrl, db: dbName }),
 		err => ({ error: err })
@@ -16,7 +22,9 @@ function Database(mongoUrl, dbName){
 }
 
 Database.prototype.getRooms = function(){
-	// TODO: implement this function
+	return this.connected.then(db => {
+        return db.collection('chatrooms').find().toArray();
+    });
 }
 
 Database.prototype.getRoom = function(room_id){
