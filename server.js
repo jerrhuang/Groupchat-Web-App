@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const express = require('express');
 const ws = require('ws');
+var Database = require('./Database.js');
 
 function logRequest(req, res, next){
 	console.log(`${new Date()}  ${req.ip} : ${req.method} ${req.path}`);
@@ -13,6 +14,10 @@ function logRequest(req, res, next){
 const host = 'localhost';
 const port = 3000;
 const clientApp = path.join(__dirname, 'client');
+
+// Mongodb
+const mongoUrl = "mongodb://localhost:27017";
+var db = new Database(mongoUrl, "cpen322-messenger");
 
 // WebSocket server
 var broker = new ws.Server({port: 8000});
@@ -30,39 +35,34 @@ app.listen(port, () => {
 	console.log(`${new Date()}  App Started. Listening on ${host}:${port}, serving ${clientApp}`);
 });
 
-var chatrooms = [
-	{id: "room-0", name:"Room 0", image: "/assets/everyone-icon.png"}, 
-	{id: "room-1", name:"Room 1", image: "/assets/everyone-icon.png"},
-	{id: "room-2", name:"Room 2", image: "/assets/everyone-icon.png"},
-	{id: "room-3", name:"Room 3", image: "/assets/everyone-icon.png"}
-];
+// Initialize messages
+var messages = {};
+db.getRooms().then(rooms => {
+    for (var room of rooms) {
+        messages[room._id] = [];
+    }
 
-var messages = {
-	"room-0": [],
-	"room-1": [],
-	"room-2": [],
-	"room-3": []
-};
+	// Each entry must map a room id to an empty array
+	console.log(messages);
+});
 
 app.route('/chat')
 	.get(function(request, response) {
-		try {
-			const all_rooms = [];
-			for (var room of chatrooms) {
+		const all_rooms = [];
+		db.getRooms().then(rooms => {
+			for (var room of rooms) {
 				let result = {};
-				result.id = room.id;
+				result.id = room._id;
 				result.name = room.name;
 				result.image = room.image;
-				result.messages = messages[room.id];
+				result.messages = messages[room._id];
 				all_rooms.push(result);
 			}
 
 			response.status(200).json(all_rooms);
-			return all_rooms;
-		}
-		catch (err) {
+		}).catch(err => {
 			response.status(400).json("Server failed to get all rooms");
-		}
+		});
 	})
 	.post(function(request, response) {
 		const data = request.body;
@@ -99,5 +99,5 @@ broker.on('connection', (conn) => {
 	});
 });
 
-cpen322.connect('https://ubc-cpen-322.github.io/obfuscated/test-a3-server.js');
-cpen322.export(__filename, { app, chatrooms, messages, broker });
+cpen322.connect('https://ubc-cpen-322.github.io/obfuscated/test-a4-server.js');
+cpen322.export(__filename, { app, messages, broker, db });
