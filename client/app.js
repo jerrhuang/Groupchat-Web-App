@@ -150,12 +150,6 @@ Service.getLastConversation = function(roomId, before) {
                 console.log("ERROR - Server-side: getLastConversation failed");
             }
         };
-
-        xhr.onerror = function() {                            
-            // Client side err
-            const e_msg = new Error("ERROR: CLient-side: getLastConversation failed");
-            reject(e_msg);
-        };
         
         xhr.send();
     });
