@@ -322,6 +322,28 @@ class Room {
             this.onNewMessage(message);
         }
     }
+
+    addConversation(conversation) {
+        this.messages = conversation.messages.concat(this.messages);
+        if (typeof this.onFetchConversation === "function") {
+            this.onFetchConversation(conversation);
+        }
+    }
+}
+
+// Infinite scroll
+function* makeConversationLoader(room) {
+    var last_timestamp = Date.now();
+
+    while (true) {
+        room.canLoadConversation = false;
+        var conv = yield Service.getLastConversation(room.room_id, last_timestamp)
+        if (!conv) return;
+
+        room.canLoadConversation = true;
+        last_timestamp = conv.timestamp;
+        room.addConversation(conv);
+    }
 }
 
 class Lobby {
@@ -415,7 +437,7 @@ function main() {
                     cur_room.image = room.image;
                     cur_room.messages = room.messages;
                 } else {
-                    lobby.addRoom(room.id, room.name, room.image, room.messages);
+                    lobby.addRoom(room._id, room.name, room.image, room.messages);
                 }
             }
         });
