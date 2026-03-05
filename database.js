@@ -91,4 +91,10 @@ Database.prototype.addConversation = function(conversation){
 	});
 }
 
+Database.prototype.getUser = function(username){
+	return this.connected.then(db => {
+        return db.collection('users').findOne({username: username});
+    });
+}
+
 module.exports = Database;

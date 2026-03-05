@@ -5,6 +5,7 @@ const fs = require('fs');
 const express = require('express');
 const ws = require('ws');
 var Database = require('./Database.js');
+var SessionManager = require("./src/SessionManager.js");
 
 function logRequest(req, res, next){
 	console.log(`${new Date()}  ${req.ip} : ${req.method} ${req.path}`);
@@ -21,6 +22,9 @@ var db = new Database(mongoUrl, "cpen322-messenger");
 
 // WebSocket server
 var broker = new ws.Server({port: 8000});
+
+// User session manager
+var sessionManager = new SessionManager();
 
 // express app
 let app = express();

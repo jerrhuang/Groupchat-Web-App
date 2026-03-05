@@ -382,7 +382,7 @@ class Lobby {
     }
 
     getRoom(roomId) {
-        return this.rooms[roomId]
+        return this.rooms[roomId];
     }
 
     addRoom(id, name, image, messages) {
