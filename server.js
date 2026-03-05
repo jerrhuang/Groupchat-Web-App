@@ -141,4 +141,4 @@ broker.on('connection', (conn) => {
 });
 
 cpen322.connect('https://ubc-cpen-322.github.io/obfuscated/test-a4-server.js');
-cpen322.export(__filename, { app, messages, broker, db, messageBlockSize });
+cpen322.export(__filename, { app, messages, broker, db, messageBlockSize, sessionManager });
