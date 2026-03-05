@@ -58,12 +58,44 @@ Database.prototype.addRoom = function(room){
 	});
 }
 
+// Conversation = {
+//     "_id": ObjectId(String),
+//     "room_id": String,
+//     "timestamp": Number,
+//     "messages": [ Message, Message, Message, ... ]
+// }
+
 Database.prototype.getLastConversation = function(room_id, before){
-	// TODO: implement this function
+	return this.connected.then(db => {
+		if (!before) {
+			before = Date.now();
+		}
+
+		var query = {room_id: room_id, timestamp: {$lt: before}};
+		var all_timestamps = db.collection('conversations').find(query).sort({timestamp: -1});
+		return all_timestamps.limit(1).toArray().then(res => {
+			if (res.length > 0) {
+				return res[0];
+			}
+			else {
+				return null;
+			}
+		});
+    });
 }
 
 Database.prototype.addConversation = function(conversation){
-	// TODO: implement this function
+	return this.connected.then(db => {
+		if (!conversation.room_id || !conversation.timestamp || !conversation.messages) {
+			throw new Error("Conversation object is missing 1 or more fields");
+		}
+		return db.collection('conversations').insertOne(conversation).then(res => {
+			if (!conversation._id) {
+				conversation._id = res.insertedId;
+			}
+			return conversation;
+		});
+	});
 }
 
 module.exports = Database;
