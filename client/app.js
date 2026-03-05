@@ -226,13 +226,21 @@ class ChatView {
         this.room = null;
         this.buttonElem.addEventListener("click", () => {
             this.sendMessage();
-        })
+        });
         this.inputElem.addEventListener("keyup", (event) => {
             if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();     // prevent creation of new line
                 this.sendMessage();
             }
-        })
+        });
+        this.chatElem.addEventListener("wheel", (event) => {
+            if (this.chatElem.scrollTop === 0 && event.deltaY < 0 && this.room.canLoadConversation) {
+                var res = this.room.getLastConversation.next();
+                res.value.then(conv => {
+                    this.room.getLastConversation.next(conv);
+                });
+            }
+        });
     }
 
     sendMessage() {
@@ -262,6 +270,17 @@ class ChatView {
 
         room.onNewMessage = (message) => {
             this.chatElem.appendChild(this.createMessageBox(message));
+        }
+
+        room.onFetchConversation = (conversation) => {
+            var hb = this.chatElem.scrollHeight;
+            
+            for (var message of conversation.messages) {
+                this.chatElem.prepend(this.createMessageBox(message));
+            }
+            
+            var ha = this.chatElem.scrollHeight;
+            this.chatElem.scrollTop = ha - hb;
         }
     }
 
@@ -295,6 +314,7 @@ class Room {
     constructor(id, name, image, messages) {
         this.id = id;
         this.name = name;
+        this.creation_timestamp = Date.now();
 
         if (image === undefined) {
             this.image = "assets/everyone-icon.png";
@@ -309,6 +329,9 @@ class Room {
         else {
             this.messages = messages;
         }
+
+        this.getLastConversation = makeConversationLoader(this);
+        this.canLoadConversation = true;
     }
 
     addMessage(username, text) {
@@ -333,15 +356,15 @@ class Room {
 
 // Infinite scroll
 function* makeConversationLoader(room) {
-    var last_timestamp = Date.now();
+    var last_timestamp = room.creation_timestamp;
 
     while (true) {
         room.canLoadConversation = false;
-        var conv = yield Service.getLastConversation(room.room_id, last_timestamp)
+        var conv = yield Service.getLastConversation(room.id, last_timestamp)
         if (!conv) return;
 
-        room.canLoadConversation = true;
         last_timestamp = conv.timestamp;
+        room.canLoadConversation = true;
         room.addConversation(conv);
     }
 }
