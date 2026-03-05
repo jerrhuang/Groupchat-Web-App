@@ -131,6 +131,36 @@ Service.addRoom = function(data) {
     });
 }
 
+Service.getLastConversation = function(roomId, before) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const url = Service.origin + `/chat/${roomId}/messages?before=` + before;
+        xhr.open("GET", url);
+
+        xhr.onload = () => {
+            if (xhr.status == 200) {    
+                // Success
+                const msg = JSON.parse(xhr.responseText);   
+                resolve(msg);
+            } else {                                        
+                // Server side err
+                const msg = JSON.parse(xhr.responseText);
+                const e_msg = new Error(msg);               
+                reject(e_msg);
+                console.log("ERROR - Server-side: getLastConversation failed");
+            }
+        };
+
+        xhr.onerror = function() {                            
+            // Client side err
+            const e_msg = new Error("ERROR: CLient-side: getLastConversation failed");
+            reject(e_msg);
+        };
+        
+        xhr.send();
+    });
+}
+
 class LobbyView {
     constructor(lobby) {
         this.lobby = lobby;
@@ -150,7 +180,7 @@ class LobbyView {
 
             var data = {name: name, image: "assets/minecraft.jpg"};
             Service.addRoom(data)
-                .then((room) => { this.lobby.addRoom(room.id, room.name, room.image); })
+                .then((room) => { this.lobby.addRoom(room._id, room.name, room.image); })
                 .catch((err) => { return err; });
 
             this.inputElem.value = "";
@@ -384,8 +414,8 @@ function main() {
     function refreshLobby() {
         Service.getAllRooms().then((roomsList) => {
             for (let room of roomsList) {
-                if (room.id in lobby.rooms) {
-                    var cur_room = lobby.rooms[room.id];
+                if (room._id in lobby.rooms) {
+                    var cur_room = lobby.rooms[room._id];
                     
                     cur_room.name = room.name;
                     cur_room.image = room.image;
@@ -398,7 +428,7 @@ function main() {
     }
 
     renderRoute();
-    setInterval(refreshLobby, 1000);
+    setInterval(refreshLobby, 5000);
     window.addEventListener("popstate", renderRoute);
 
     // Expose code for testing

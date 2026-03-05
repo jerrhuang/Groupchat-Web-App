@@ -29,6 +29,9 @@ app.use(express.json()) 						// to parse application/json
 app.use(express.urlencoded({ extended: true })) // to parse application/x-www-form-urlencoded
 app.use(logRequest);							// logging for debug
 
+// Messages to include in a conversation
+const messageBlockSize = 10;
+
 // Initialize messages
 var messages = {};
 db.getRooms().then(rooms => {
@@ -66,7 +69,7 @@ app.route('/chat')
 		db.addRoom(data).then(room => {
 			messages[room._id.toString()] = [];
 			response.status(200).json(room);
-			console.log(messages);
+			
 			return room;
 		}).catch(err => {
 			// name field was missing when trying to add room
@@ -87,6 +90,20 @@ app.get('/chat/:room_id', (request, response) => {
 	});
 })
 
+app.get('/chat/:room_id/messages', (request, response) => {
+	var id = request.params.room_id;
+	var before = Number(request.query.before);
+
+	db.getLastConversation(id, before).then(conversation => {
+		if (conversation != null) {
+			response.status(200).json(conversation);
+		}
+		else {
+			response.status(404).json(`Conversation ${id} before ${before} was not found`);
+		}
+	});
+})
+
 broker.on('connection', (conn) => {
 	console.log("New client connected");
 
@@ -102,8 +119,22 @@ broker.on('connection', (conn) => {
 		const msg_obj = JSON.parse(msg);
 		const slot = messages[msg_obj.roomId.toString()];
 		slot.push({username: msg_obj.username, text: msg_obj.text});
+
+		// Reset message array if we reached message limit
+		if (messages[msg_obj.roomId.toString()].length == messageBlockSize) {
+			var conversation = {};
+			conversation.room_id = msg_obj.roomId;
+			conversation.timestamp = Date.now();
+			conversation.messages = messages[msg_obj.roomId.toString()];
+
+			db.addConversation(conversation).then(res => {
+				messages[msg_obj.roomId.toString()] = [];
+			}).catch(err => {
+				console.log(err.message);
+			});
+		}
 	});
 });
 
 cpen322.connect('https://ubc-cpen-322.github.io/obfuscated/test-a4-server.js');
-cpen322.export(__filename, { app, messages, broker, db });
+cpen322.export(__filename, { app, messages, broker, db, messageBlockSize });
