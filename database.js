@@ -58,13 +58,6 @@ Database.prototype.addRoom = function(room){
 	});
 }
 
-// Conversation = {
-//     "_id": ObjectId(String),
-//     "room_id": String,
-//     "timestamp": Number,
-//     "messages": [ Message, Message, Message, ... ]
-// }
-
 Database.prototype.getLastConversation = function(room_id, before){
 	return this.connected.then(db => {
 		if (!before) {
