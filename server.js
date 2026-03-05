@@ -41,17 +41,15 @@ db.getRooms().then(rooms => {
     for (var room of rooms) {
         messages[room._id] = [];
     }
-
-	// Each entry must map a room id to an empty array
-	console.log(messages);
 });
 
 app.route('/chat')
 	.get(function(request, response) {
-		const all_rooms = [];
+		var all_rooms = [];
+
 		db.getRooms().then(rooms => {
 			for (var room of rooms) {
-				let result = {};
+				var result = {};
 				result.id = room._id;
 				result.name = room.name;
 				result.image = room.image;
@@ -60,7 +58,8 @@ app.route('/chat')
 			}
 
 			response.status(200).json(all_rooms);
-		}).catch(err => {
+			return all_rooms;
+		}).catch(function() {
 			response.status(400).json("Server failed to get all rooms");
 		});
 	})
@@ -71,15 +70,25 @@ app.route('/chat')
 			response.status(400).json("Data does not have a name field");
 		}
 		else {
-			var room_id = "room-" + Date.now();
-			var newroom = {id: room_id, name: data.name, image: data.image};
-			chatrooms.push(newroom);
-			messages[room_id.toString()] = [];
+			var newroom = {name: data.name, image: data.image};
 
-			response.status(200).json(newroom);
-			return newroom;
+			db.addRoom(newroom).then(room => {
+				messages[room._id.toString()] = [];
+				response.status(200).json(room);
+				return room;
+			});
 		}
 	})
+
+app.get('/chat/:room_id', (request, response) => {
+	var id = request.params.room_id;
+
+	db.getRoom(id).then(room => {
+		response.status(200).json(room);
+	}).catch(function() {
+		response.status(404).json(`Room ${id} was not found`);
+	});
+})
 
 broker.on('connection', (conn) => {
 	console.log("New client connected");

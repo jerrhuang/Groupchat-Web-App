@@ -28,11 +28,21 @@ Database.prototype.getRooms = function(){
 }
 
 Database.prototype.getRoom = function(room_id){
-	// TODO: implement this function
+	return this.connected.then(db => {
+        return db.collection('chatrooms').findOne({_id: room_id});
+    });
 }
 
 Database.prototype.addRoom = function(room){
-	// TODO: implement this function
+	return this.connected.then(db => {
+		if (!room.name) {
+			throw new Error("Room object must have a name");
+		}
+		return db.collection('chatrooms').insertOne(room).then(res => {
+			room._id = res.insertedId;
+			return room;
+		});
+	});
 }
 
 Database.prototype.getLastConversation = function(room_id, before){

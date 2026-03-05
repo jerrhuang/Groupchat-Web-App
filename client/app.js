@@ -398,7 +398,7 @@ function main() {
     }
 
     renderRoute();
-    setInterval(refreshLobby, 5000);
+    setInterval(refreshLobby, 1000);
     window.addEventListener("popstate", renderRoute);
 
     // Expose code for testing
