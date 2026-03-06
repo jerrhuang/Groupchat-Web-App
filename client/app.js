@@ -371,14 +371,14 @@ function* makeConversationLoader(room) {
 
 class Lobby {
     constructor() {
-        var numRooms = 4;
+        // var numRooms = 4;
         this.rooms = {};
 
-        for (let id = 0; id < numRooms; id++) {
-            // Default the image and messages fields
-            const roomId = "room-" + id;
-            this.rooms[roomId] = new Room(roomId, "Room " + id);
-        }
+        // for (let id = 0; id < numRooms; id++) {
+        //     // Default the image and messages fields
+        //     const roomId = "room-" + id;
+        //     this.rooms[roomId] = new Room(roomId, "Room " + id);
+        // }
     }
 
     getRoom(roomId) {
@@ -467,6 +467,9 @@ function main() {
     }
 
     renderRoute();
+
+    refreshLobby();
+
     setInterval(refreshLobby, 5000);
     window.addEventListener("popstate", renderRoute);
 
