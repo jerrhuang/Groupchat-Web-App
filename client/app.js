@@ -11,6 +11,25 @@ function createDOM (htmlString){
     return template.content.firstChild;
 }
 
+// Infinite scroll
+function* makeConversationLoader(room) {
+    let last_timestamp = room.creation_timestamp;
+    let conversation = {};
+
+    while (conversation !== null) {
+        room.canLoadConversation = false;
+
+        yield Service.getLastConversation(room.id, last_timestamp).then(conv => {
+            if (conv !== null) {
+                last_timestamp = conv.timestamp;
+                room.addConversation(conv);
+                room.canLoadConversation = true;
+            }
+            conversation = conv;
+        });
+    }
+}
+
 var indexPage = `<div class="content">
           <ul class="room-list">
           </ul>
@@ -227,18 +246,17 @@ class ChatView {
         this.buttonElem.addEventListener("click", () => {
             this.sendMessage();
         });
+        
         this.inputElem.addEventListener("keyup", (event) => {
             if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();     // prevent creation of new line
                 this.sendMessage();
             }
         });
+
         this.chatElem.addEventListener("wheel", (event) => {
-            if (this.chatElem.scrollTop === 0 && event.deltaY < 0 && this.room.canLoadConversation) {
-                var res = this.room.getLastConversation.next();
-                res.value.then(conv => {
-                    this.room.getLastConversation.next(conv);
-                });
+            if (this.chatElem.body.scrollTop === 0 && event.deltaY < 0 && this.room.canLoadConversation) {
+                this.room.getLastConversation.next();
             }
         });
     }
@@ -354,21 +372,6 @@ class Room {
     }
 }
 
-// Infinite scroll
-function* makeConversationLoader(room) {
-    var last_timestamp = room.creation_timestamp;
-
-    while (true) {
-        room.canLoadConversation = false;
-        var conv = yield Service.getLastConversation(room.id, last_timestamp)
-        if (!conv) return;
-
-        last_timestamp = conv.timestamp;
-        room.canLoadConversation = true;
-        room.addConversation(conv);
-    }
-}
-
 class Lobby {
     constructor() {
         // var numRooms = 4;
@@ -476,6 +479,7 @@ function main() {
     // Expose code for testing
     cpen322.export(arguments.callee, { 
         refreshLobby,
+        makeConversationLoader,
         socket,
         lobby, lobbyView, chatView, profileView
     });

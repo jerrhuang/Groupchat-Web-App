@@ -99,12 +99,9 @@ app.get('/chat/:room_id/messages', (request, response) => {
 	var before = Number(request.query.before);
 
 	db.getLastConversation(id, before).then(conversation => {
-		if (conversation != null) {
-			response.status(200).json(conversation);
-		}
-		else {
-			response.status(404).json(`Conversation ${id} before ${before} was not found`);
-		}
+		response.status(200).json(conversation);
+	}).catch(err => {
+		response.status(400).json(err.message);
 	});
 })
 
