@@ -21,7 +21,8 @@ body {
   display: flex;
   flex-direction: column;
 
-  height: 100vh;
+  min-height: 100vh;
+  max-height: 100vh;
 }
 
 @media (min-width: 768px) {
@@ -88,6 +89,7 @@ li.menu-item a:hover {
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .content {
@@ -95,6 +97,8 @@ li.menu-item a:hover {
   display: flex;
   flex-direction: column;
   flex: 1;
+  overflow: hidden;
+  min-height: 0;
 }
 
 /* Index Pageview */
@@ -159,6 +163,7 @@ li.menu-item a:hover {
 .message-list {
   flex: 1;
   overflow-y: scroll;
+  min-height: 0;
 }
 
 .message {
