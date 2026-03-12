@@ -1,4 +1,3 @@
-
 // Removes the contents of the given DOM element (equivalent to elem.innerHTML = '' but faster)
 function emptyDOM (elem){
     while (elem.firstChild) elem.removeChild(elem.firstChild);
@@ -255,7 +254,7 @@ class ChatView {
         });
 
         this.chatElem.addEventListener("wheel", (event) => {
-            if (this.chatElem.body.scrollTop === 0 && event.deltaY < 0 && this.room.canLoadConversation) {
+            if (this.chatElem.scrollTop === 0 && event.deltaY < 0 && this.room.canLoadConversation) {
                 this.room.getLastConversation.next();
             }
         });
@@ -468,9 +467,8 @@ function main() {
             }
         });
     }
-
+    
     renderRoute();
-
     refreshLobby();
 
     setInterval(refreshLobby, 5000);

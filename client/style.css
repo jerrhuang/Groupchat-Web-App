@@ -158,7 +158,7 @@ li.menu-item a:hover {
 
 .message-list {
   flex: 1;
-  overflow-y: auto;
+  overflow-y: scroll;
 }
 
 .message {
