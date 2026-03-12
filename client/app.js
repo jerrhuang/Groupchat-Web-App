@@ -292,9 +292,11 @@ class ChatView {
         room.onFetchConversation = (conversation) => {
             var hb = this.chatElem.scrollHeight;
             
-            for (var message of conversation.messages) {
-                this.chatElem.prepend(this.createMessageBox(message));
+            for (let i = conversation.messages.length - 1; i >= 0; i--) {
+                this.chatElem.prepend(this.createMessageBox(conversation.messages[i]));
             }
+
+
             
             var ha = this.chatElem.scrollHeight;
             this.chatElem.scrollTop = ha - hb;
