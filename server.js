@@ -5,7 +5,8 @@ const fs = require('fs');
 const express = require('express');
 const ws = require('ws');
 var Database = require('./Database.js');
-var SessionManager = require("./src/SessionManager.js");
+var SessionManager = require("./SessionManager.js");
+const crypto = require('crypto');
 
 function logRequest(req, res, next){
 	console.log(`${new Date()}  ${req.ip} : ${req.method} ${req.path}`);
@@ -50,6 +51,18 @@ db.getRooms().then(rooms => {
 		console.log(`${new Date()}  App Started. Listening on ${host}:${port}, serving ${clientApp}`);
 	});
 });
+
+// Helper function to authenticate users
+function isCorrectPassword(password, saltedHash) {
+	const salt_chars = 20;
+	var salt = saltedHash.substring(0, salt_chars);
+
+	var salted_pass = password.concat(salt);
+	var hash = crypto.createHash('sha256').update(salted_pass).digest('base64');
+	var expected_pass = salt.concat(hash);
+
+	return (expected_pass === saltedHash);
+}
 
 app.route('/chat')
 	.get(function(request, response) {
@@ -105,6 +118,31 @@ app.get('/chat/:room_id/messages', (request, response) => {
 	});
 })
 
+app.post('/login', (request, response) => {
+	var username = request.body.username;
+	var password = request.body.password;
+
+	db.getUser(username).then(user => {
+		if (user != null) {
+			// Check if password is correct
+			if (isCorrectPassword(password, user.password)) {
+				sessionManager.createSession(response, username);
+				response.redirect("/");
+				response.json();
+			}
+			else {
+				// Incorrect password. Redirect back to login page
+				response.redirect("/login");
+				response.json();
+			}
+		}
+		else {
+			response.redirect("/login");
+			response.json();
+		}
+	});
+})
+
 broker.on('connection', (conn) => {
 	console.log("New client connected");
 
@@ -137,5 +175,5 @@ broker.on('connection', (conn) => {
 	});
 });
 
-cpen322.connect('https://ubc-cpen-322.github.io/obfuscated/test-a4-server.js');
-cpen322.export(__filename, { app, messages, broker, db, messageBlockSize, sessionManager });
+cpen322.connect('https://ubc-cpen-322.github.io/obfuscated/test-a5-server.js');
+cpen322.export(__filename, { app, messages, broker, db, messageBlockSize, sessionManager, isCorrectPassword });
